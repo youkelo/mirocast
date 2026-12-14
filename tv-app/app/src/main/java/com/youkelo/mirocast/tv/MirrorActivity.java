@@ -28,6 +28,7 @@ public class MirrorActivity extends AppCompatActivity implements SurfaceHolder.C
 
     private String phoneIp;
     private String preset;
+    private String fps;
     private boolean audioEnabled;
     private volatile boolean active = true;
 
@@ -44,6 +45,7 @@ public class MirrorActivity extends AppCompatActivity implements SurfaceHolder.C
         licenseManager = new LicenseManager(this);
         phoneIp = getIntent().getStringExtra("phone_ip");
         preset = getIntent().getStringExtra("preset");
+        fps = getIntent().getStringExtra("fps");
         audioEnabled = getIntent().getBooleanExtra("audio", false);
 
         surfaceView = findViewById(R.id.mirror_surface);
@@ -95,9 +97,9 @@ public class MirrorActivity extends AppCompatActivity implements SurfaceHolder.C
             adbClient.pushAsset("scrcpy-server", "/data/local/tmp/scrcpy-server.jar");
 
             int maxSize = "4k".equals(preset) ? 3840 : ("1080p".equals(preset) ? 1920 : 1280);
-            int maxFps = ("1080p".equals(preset) || "4k".equals(preset)) ? 60 : 30;
+            String fpsArg = ("90".equals(fps) || "60".equals(fps) || "30".equals(fps)) ? (" max_fps=" + fps) : "";
             String cmd = "CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 5.1 "
-                    + "tunnel_forward=true max_size=" + maxSize + " max_fps=" + maxFps
+                    + "tunnel_forward=true max_size=" + maxSize + fpsArg
                     + " audio=" + audioEnabled + " control=true send_device_meta=true send_frame_meta=true";
 
             updateStatus("Launching stream...");

@@ -2,6 +2,7 @@ package com.youkelo.mirocast.tv;
 
 import android.media.MediaCodec;
 import android.media.MediaFormat;
+import android.os.Build;
 import android.view.Surface;
 
 import java.io.IOException;
@@ -17,6 +18,9 @@ public class ScrcpyDecoder {
 
     public void start(Surface surface, int width, int height) throws IOException {
         MediaFormat format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1);
+        }
         codec = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC);
         codec.configure(format, surface, null, 0);
         codec.start();

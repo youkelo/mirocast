@@ -24,10 +24,12 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvDeviceId;
     private EditText etPhoneIp;
     private Button btnPreset;
+    private Button btnFps;
     private Button btnAudioToggle;
     private Button btnActivatePro;
 
     private String selectedPreset = "720p"; // 720p | 1080p | 4k
+    private String selectedFps = "unlimited"; // unlimited | 90 | 60
     private boolean audioEnabled = false;
 
     @Override
@@ -42,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
         tvDeviceId = findViewById(R.id.tv_device_id);
         etPhoneIp = findViewById(R.id.et_phone_ip);
         btnPreset = findViewById(R.id.btn_preset);
+        btnFps = findViewById(R.id.btn_fps);
         btnAudioToggle = findViewById(R.id.btn_audio_toggle);
         btnActivatePro = findViewById(R.id.btn_activate_pro);
         Button btnConnect = findViewById(R.id.btn_connect_mirror);
@@ -59,13 +62,25 @@ public class MainActivity extends AppCompatActivity {
 
         btnPreset.setOnClickListener(v -> {
             if (!licenseManager.isPro()) {
-                Toast.makeText(this, "1080p / 4K 60fps requires MiroCast Pro", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "1080p / 4K requires MiroCast Pro", Toast.LENGTH_SHORT).show();
                 showActivateDialog();
                 return;
             }
             if ("720p".equals(selectedPreset)) selectedPreset = "1080p";
             else if ("1080p".equals(selectedPreset)) selectedPreset = "4k";
             else selectedPreset = "720p";
+            refreshTierUi();
+        });
+
+        btnFps.setOnClickListener(v -> {
+            if (!licenseManager.isPro()) {
+                Toast.makeText(this, "90 FPS / Unlimited requires MiroCast Pro", Toast.LENGTH_SHORT).show();
+                showActivateDialog();
+                return;
+            }
+            if ("unlimited".equals(selectedFps)) selectedFps = "90";
+            else if ("90".equals(selectedFps)) selectedFps = "60";
+            else selectedFps = "unlimited";
             refreshTierUi();
         });
 
@@ -93,6 +108,7 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(this, MirrorActivity.class);
             intent.putExtra("phone_ip", phoneIp);
             intent.putExtra("preset", licenseManager.isPro() ? selectedPreset : "720p");
+            intent.putExtra("fps", licenseManager.isPro() ? selectedFps : "30");
             intent.putExtra("audio", licenseManager.isPro() && audioEnabled);
             startActivity(intent);
         });
@@ -105,15 +121,17 @@ public class MainActivity extends AppCompatActivity {
             tvTierBadge.setTextColor(0xFF818CF8);
             btnActivatePro.setText("Pro Active ⭐");
             if ("720p".equals(selectedPreset)) selectedPreset = "1080p";
-            btnPreset.setText("Quality: " + selectedPreset.toUpperCase() + " 60fps");
+            btnPreset.setText("Res: " + selectedPreset.toUpperCase());
+            btnFps.setText("unlimited".equals(selectedFps) ? "FPS: Unlimited" : "FPS: " + selectedFps);
             btnAudioToggle.setText("Audio: " + (audioEnabled ? "ON" : "OFF"));
         } else {
             tvTierBadge.setText("FREE (15m)");
             tvTierBadge.setTextColor(0xFF94A3B8);
             btnActivatePro.setText("Activate Pro");
             selectedPreset = "720p";
+            btnPreset.setText("720p (Free)");
+            btnFps.setText("FPS: 30 (Free)");
             audioEnabled = false;
-            btnPreset.setText("Quality: 720p (Free)");
             btnAudioToggle.setText("Audio: OFF (Pro)");
         }
     }
